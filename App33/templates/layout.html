@@ -1,0 +1,208 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <title>{% block title %}Мій сайт{% endblock %}</title>
+    
+    <link rel="stylesheet" href="{% static 'css/register.css' %}">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f5f6fa;
+        }
+
+        header {
+            background: #2f3542;
+            padding: 0;
+        }
+
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 20px;
+        }
+
+        nav ul {
+            list-style: none;
+            display: flex;
+            gap: 10px;
+            margin: 0;
+            padding: 0;
+            align-items: center;
+        }
+
+        nav ul li {
+            display: inline-block;
+        }
+
+        nav a {
+            display: inline-block;
+            padding: 14px 18px;
+            text-decoration: none;
+            color: white;
+            font-weight: 500;
+            border-radius: 8px;
+            transition: 0.2s;
+        }
+
+        nav a:hover {
+            background-color: rgba(255, 255, 255, 0.15);
+        }
+
+        .nav-active a {
+            background-color: #3742fa;
+        }
+
+        .nav-active a:hover {
+            background-color: #2f3542;
+        }
+
+        .user-badge {
+            background: #2ed573;
+            color: white;
+            padding: 8px 12px;
+            border-radius: 20px;
+            font-size: 14px;
+        }
+
+        main {
+            padding: 20px;
+        }
+
+        footer {
+            padding: 20px;
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <nav>
+            <ul>
+                {% if user.is_authenticated %}
+                    <li><span class="user-badge">{{ user.username }}</span></li>
+                {% endif %}
+
+                <li><a href="/">Головна</a></li>
+                <li><a href="/about/">Про нас</a></li>
+                
+                {% if user.is_authenticated %}
+                    <li><a href="/logout/">Выйти</a></li>
+                {% else %}
+                    <li><button class="btn btn-primary"
+                        data-bs-toggle="modal"
+                        data-bs-target="#loginModal">
+                    Увійти
+                </button></li>
+                {% endif %}
+            </ul>
+        </nav>
+    </header>
+
+    <main>
+        {% block content %}
+        <p>Це основний блок контенту.</p>
+        {% endblock %}
+    </main>
+
+    <footer>
+        {% block footer %}
+        Сторінка завантажена о {{ load_time }}
+        {% endblock %}
+    </footer>
+    
+
+    <div class="modal fade" id="loginModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+
+                <div class="modal-header">
+                    <h5 class="modal-title">Вхід</h5>
+
+                    <button type="button"
+                            class="btn-close"
+                            data-bs-dismiss="modal">
+                    </button>
+                </div>
+
+                <form method="post" action="{% url 'login' %}">
+                    {% csrf_token %}
+
+                    <div class="modal-body">
+                        <div class="mb-3">
+                            <label class="form-label">Логін</label>
+
+                            <input type="text"
+                                name="username"
+                                class="form-control"
+                                required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Пароль</label>
+
+                            <input type="password"
+                                name="password"
+                                class="form-control"
+                                required>
+                        </div>
+                        {% if messages %}
+                            {% for message in messages %}
+                                <div class="mes alert-{{ message.tags }}" style="color: red;">
+                                    {{ message }}
+                                </div>
+                            {% endfor %}
+                        {% endif %}
+                        <a href="/register/">Регистрация</a>
+                    </div>
+                    
+                    <div class="modal-footer">
+                        <button type="submit"
+                                class="btn btn-primary">
+                            Увійти
+                        </button>
+
+                    </div>
+
+                </form>
+
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/js/bootstrap.bundle.min.js"></script>
+
+    
+    {% if messages %}
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const modalEl = document.getElementById("loginModal");
+
+            if (!modalEl) return;
+
+            const hasError = document.querySelector(".mes");
+
+            if (hasError) {
+                modalEl.classList.remove("fade");
+
+                const modal = new bootstrap.Modal(modalEl, {
+                    backdrop: true,
+                    keyboard: true
+                });
+
+                modal.show();
+
+                setTimeout(() => {
+                    modalEl.classList.add("fade");
+                }, 300);
+            }
+        });
+    </script>
+    {% endif %}
+</body>
+
+</html>
